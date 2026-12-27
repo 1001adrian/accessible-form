@@ -1,0 +1,6 @@
+body { font-family: system-ui, sans-serif; margin: 2rem; color: #1a1a1a; }
+label { display: block; font-weight: 600; margin-bottom: .25rem; }
+input, select, textarea { width: 100%; max-width: 32rem; padding: .5rem; }
+.error { display: block; color: #b00020; font-weight: 600; }
+#error-summary { border: 3px solid #b00020; padding: 1rem; max-width: 32rem; }
+:focus-visible { outline: 3px solid #005fcc; outline-offset: 2px; }

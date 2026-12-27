@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Request a digital service</title>
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<main>
+  <h1>Request a digital service</h1>
+  <div id="error-summary" tabindex="-1" hidden>
+    <h2>There is a problem</h2>
+    <ul id="error-list"></ul>
+  </div>
+  <form id="form" novalidate>
+    <p>
+      <label for="name">Full name</label>
+      <input id="name" name="name" autocomplete="name" aria-describedby="name-error">
+      <span class="error" id="name-error"></span>
+    </p>
+    <p>
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" autocomplete="email" aria-describedby="email-error">
+      <span class="error" id="email-error"></span>
+    </p>
+    <p>
+      <label for="service">Service</label>
+      <select id="service" name="service" aria-describedby="service-error">
+        <option value="">Choose…</option>
+        <option value="certificate">Certificate</option>
+        <option value="registration">Registration</option>
+        <option value="support">Support</option>
+      </select>
+      <span class="error" id="service-error"></span>
+    </p>
+    <p>
+      <label for="message">Describe your request</label>
+      <textarea id="message" name="message" rows="4" aria-describedby="message-error"></textarea>
+      <span class="error" id="message-error"></span>
+    </p>
+    <button type="submit">Send request</button>
+    <p id="success" role="status"></p>
+  </form>
+</main>
+<script src="validation.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

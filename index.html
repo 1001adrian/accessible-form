@@ -1,45 +1,97 @@
 <!DOCTYPE html>
-<html lang="en">
-<head><meta charset="utf-8"><title>Request a digital service</title>
-<link rel="stylesheet" href="style.css"></head>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Formulário acessível de solicitação de serviço digital, projeto de estudo com validação em português.">
+<title>Solicitar um serviço digital</title>
+<link rel="stylesheet" href="style.css">
+</head>
 <body>
 <main>
-  <h1>Request a digital service</h1>
-  <div id="error-summary" tabindex="-1" hidden>
-    <h2>There is a problem</h2>
+  <h1>Solicitar um serviço digital</h1>
+  <p>Preencha os dados abaixo para enviar sua solicitação. Todos os campos são obrigatórios.</p>
+  <div id="error-summary" tabindex="-1" aria-labelledby="error-summary-title" hidden>
+    <h2 id="error-summary-title">Há um problema</h2>
     <ul id="error-list"></ul>
   </div>
   <form id="form" novalidate>
-    <p>
-      <label for="name">Full name</label>
-      <input id="name" name="name" autocomplete="name" aria-describedby="name-error">
-      <span class="error" id="name-error"></span>
-    </p>
-    <p>
-      <label for="email">Email</label>
-      <input id="email" name="email" type="email" autocomplete="email" aria-describedby="email-error">
-      <span class="error" id="email-error"></span>
-    </p>
-    <p>
-      <label for="service">Service</label>
-      <select id="service" name="service" aria-describedby="service-error">
-        <option value="">Choose…</option>
-        <option value="certificate">Certificate</option>
-        <option value="registration">Registration</option>
-        <option value="support">Support</option>
-      </select>
-      <span class="error" id="service-error"></span>
-    </p>
-    <p>
-      <label for="message">Describe your request</label>
-      <textarea id="message" name="message" rows="4" aria-describedby="message-error"></textarea>
-      <span class="error" id="message-error"></span>
-    </p>
-    <button type="submit">Send request</button>
-    <p id="success" role="status"></p>
+    <fieldset>
+      <legend>Seus dados</legend>
+      <p>
+        <label for="name">Nome completo</label>
+        <span class="hint" id="name-hint">Como aparece no seu documento, com nome e sobrenome.</span>
+        <input id="name" name="name" autocomplete="name" required aria-describedby="name-hint name-error">
+        <span class="error" id="name-error"></span>
+      </p>
+      <p>
+        <label for="birth-date">Data de nascimento</label>
+        <span class="hint" id="birth-date-hint">Você precisa ter pelo menos 18 anos para enviar a solicitação.</span>
+        <input id="birth-date" name="birth-date" type="date" autocomplete="bday" required aria-describedby="birth-date-hint birth-date-error">
+        <span class="error" id="birth-date-error"></span>
+      </p>
+      <p>
+        <label for="email">E-mail</label>
+        <span class="hint" id="email-hint">Usaremos este endereço para responder à solicitação.</span>
+        <input id="email" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" required aria-describedby="email-hint email-error">
+        <span class="error" id="email-error"></span>
+      </p>
+      <p>
+        <label for="phone">Telefone com DDD</label>
+        <span class="hint" id="phone-hint">Celular ou fixo, por exemplo (11) 98765-4321. A formatação é automática e você também pode colar o número.</span>
+        <input id="phone" name="phone" type="tel" autocomplete="tel-national" inputmode="tel" required aria-describedby="phone-hint phone-error">
+        <span class="error" id="phone-error"></span>
+      </p>
+    </fieldset>
+    <fieldset>
+      <legend>Crie sua senha de acesso</legend>
+      <p>
+        <label for="password">Senha</label>
+        <span class="hint" id="password-hint">Pelo menos 10 caracteres, com letra minúscula, letra maiúscula, número e símbolo.</span>
+        <input id="password" name="password" type="password" autocomplete="new-password" required aria-describedby="password-hint password-strength-text password-error">
+        <button type="button" class="toggle-password" id="password-toggle" aria-pressed="false" aria-controls="password">Mostrar senha</button>
+        <meter id="password-strength" min="0" max="4" value="0" aria-hidden="true"></meter>
+        <span class="hint" id="password-strength-text" aria-live="polite"></span>
+        <span class="error" id="password-error"></span>
+      </p>
+      <p>
+        <label for="password-confirmation">Repita a senha</label>
+        <span class="hint" id="password-confirmation-hint">Digite a mesma senha outra vez para confirmar.</span>
+        <input id="password-confirmation" name="password-confirmation" type="password" autocomplete="new-password" required aria-describedby="password-confirmation-hint password-confirmation-error">
+        <button type="button" class="toggle-password" id="password-confirmation-toggle" aria-pressed="false" aria-controls="password-confirmation">Mostrar senha</button>
+        <span class="error" id="password-confirmation-error"></span>
+      </p>
+    </fieldset>
+    <fieldset>
+      <legend>Sua solicitação</legend>
+      <p>
+        <label for="service">Serviço</label>
+        <span class="hint" id="service-hint">Escolha o serviço que você quer solicitar.</span>
+        <select id="service" name="service" required aria-describedby="service-hint service-error">
+          <option value="">Escolha…</option>
+          <option value="certificate">Certidão</option>
+          <option value="registration">Cadastro</option>
+          <option value="support">Suporte</option>
+        </select>
+        <span class="error" id="service-error"></span>
+      </p>
+      <p>
+        <label for="message">Descreva sua solicitação</label>
+        <span class="hint" id="message-hint">Conte o que você precisa em pelo menos 10 caracteres, no máximo 1000.</span>
+        <textarea id="message" name="message" rows="4" required aria-describedby="message-hint message-error"></textarea>
+        <span class="error" id="message-error"></span>
+      </p>
+    </fieldset>
+    <button type="submit" id="submit-button">Enviar solicitação</button>
+    <p id="success" role="status" aria-live="polite"></p>
+    <p class="visually-hidden" id="announcer" aria-live="polite" aria-atomic="true"></p>
   </form>
+  <noscript><p>Esta demonstração usa JavaScript para validar o formulário no navegador. Ative o JavaScript para enviar a solicitação.</p></noscript>
 </main>
-<script src="validation.js"></script>
+<script src="domain.js"></script>
+<script src="masks.js"></script>
+<script src="infrastructure.js"></script>
+<script src="application.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

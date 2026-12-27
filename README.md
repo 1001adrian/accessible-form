@@ -1,21 +1,50 @@
-# Accessible Digital Service Form
+# ♿ Accessible Digital Service Form — DDD + Object Calisthenics in vanilla JavaScript
 
-## Live demo
+![JavaScript](https://img.shields.io/badge/JavaScript-vanilla-F7DF1E?logo=javascript&logoColor=black)
+![Tests](https://img.shields.io/badge/tests-24%20passing-brightgreen)
+![Dependencies](https://img.shields.io/badge/dependencies-zero-blue)
+![Accessibility](https://img.shields.io/badge/accessibility-first-005fcc)
+![Language](https://img.shields.io/badge/UI%20language-pt--BR-009c3b)
 
-https://1001adrian.github.io/accessible-form/
+> ## 🚀 [Live demo — try the form in your browser](https://1001adrian.github.io/accessible-form/)
+>
+> A complete pt-BR service-request flow: type a Brazilian phone number and
+> watch the mask format it without stealing your caret, submit with errors
+> and land on a focus-managed error summary, then submit valid data and get
+> a protocol number. Nothing you type leaves the browser.
 
-> **About this project:** This is a teaching/study project created in December 2026
-> as portfolio material. It is based on topics commonly taught in Brazilian
+**An accessibility-first form with real Brazilian validation rules,
+engineered with Domain-Driven Design and Object Calisthenics — zero
+dependencies, no build step.** Eight validated fields (including 18+
+birth-date rule, valid DDD area codes, and a password strength policy),
+validation timing designed to never punish the user mid-typing, duplicate
+submission prevented in three layers with an idempotency token in the
+domain, and 24 dependency-free tests covering the model, the use case and
+the phone mask.
+
+### Highlights
+
+- ♿ **Accessibility as the product** — error summary with managed focus and
+  field links, `aria-describedby`/`aria-invalid` wiring, polite live
+  regions, visible focus, reduced-motion support, sufficient contrast.
+- 🇧🇷 **Real Brazilian rules** — DDD-validated phone numbers with an
+  accessible progressive mask, minimum-age policy, pt-BR messages that
+  explain exactly what is missing.
+- 🏛️ **DDD model** — bounded context *Solicitação de Serviço Digital*,
+  `ServiceRequest` aggregate root protecting the submitted invariant,
+  value objects for every field, repository port, injected clock/identity.
+- 🔁 **Idempotent submission** — a submission token makes a repeated submit
+  return the original protocol instead of storing a duplicate request.
+- 🧪 **24 tests, zero dependencies** — domain, application and mask layers
+  run under `node --test`, outside the browser.
+
+> **Honest context:** This is a teaching/study project created in December
+> 2026 as portfolio material, based on topics commonly taught in Brazilian
 > programming courses and on subjects I teach (web programming, REST APIs,
-> relational databases and C# for beginners). It is not production software,
-> has no clients, and was not developed over months. Nothing typed into the
-> form leaves the browser.
-
-An accessible, Portuguese (pt-BR) form for requesting a digital service,
-built with plain HTML, CSS and JavaScript — no dependencies, no build step.
-It demonstrates client-side validation with real Brazilian rules, accessible
-feedback, and a small domain model shaped by Domain-Driven Design (DDD)
-merged with Object Calisthenics.
+> relational databases and C# for beginners). It is not production
+> software, has no clients, has no backend, and was not developed over
+> months. The engineering rigor is real; the production history is not
+> claimed.
 
 ## What it demonstrates
 
@@ -43,11 +72,18 @@ merged with Object Calisthenics.
 
 ## How to run
 
-Open `index.html` in a browser. Run the tests with:
+**Fastest path:** open the [live demo](https://1001adrian.github.io/accessible-form/).
+
+Or run it locally — no build step, no dependency to install:
 
 ```sh
+git clone https://github.com/1001adrian/accessible-form.git
+cd accessible-form
 node --test
 ```
+
+Then open `index.html` in a browser. The 24 tests cover the domain, the
+application service and the phone mask with Node's built-in test runner.
 
 The domain and application layers also run outside the browser:
 
@@ -101,6 +137,17 @@ messages, the class names and the tests.
 | Erro de campo | `FieldError`, `ErrorCollection` | A validation problem tied to one field, in pt-BR |
 
 ## Architecture
+
+```mermaid
+flowchart TD
+    UI["Presentation — app.js + masks.js<br/>field presenters · error summary · phone mask"] --> APP["Application service<br/>SubmitServiceRequest"]
+    APP --> FACTORY["ServiceRequestFactory<br/>injected clock + identity"]
+    FACTORY --> AGG["Aggregate root — ServiceRequest<br/>Applicant entity · submission token"]
+    AGG --> VO["Value objects<br/>FullName · BrazilianPhoneNumber · BirthDate<br/>Password · ServiceChoice · RequestMessage"]
+    APP --> POL["Domain services<br/>MinimumAgePolicy · PasswordStrengthPolicy"]
+    APP --> PORT["Repository port<br/>findBySubmissionToken / save"]
+    PORT --> MEM["In-memory adapter<br/>demo + tests"]
+```
 
 Four layers, each in its own file, loaded in order by `index.html`. The
 domain knows nothing about the DOM, storage or the current time.
@@ -238,6 +285,28 @@ naming is meant to carry the explanation.
   aggregate root with protected invariants, repository port and adapter,
   domain and application services) while keeping the Object Calisthenics
   rules, with the relaxations documented above. Tests grew from 3 to 24.
+
+## Design decisions
+
+- **Validation timing is a UX decision, not an accident.** Errors appear on
+  blur only for fields the user actually filled in, clear silently while
+  the user fixes them, and are all checked on submit — tabbing through the
+  form never produces a wall of errors.
+- **The domain owns the rules, the DOM owns the feedback.** Every field rule
+  lives in a value object that runs identically in the browser and in Node
+  tests; `app.js` only translates between DOM events and presenters.
+- **Idempotency in the domain, not just a disabled button.** The submit
+  button guard and the presentation re-entry guard are the outer layers;
+  the submission token checked against the repository is what actually
+  makes a repeated submit return the original protocol.
+- **The mask never fights the user.** It formats progressively, preserves
+  the caret after the digits already typed, accepts pasted +55 numbers,
+  and the domain accepts masked, unmasked and prefixed input alike.
+- **Clock and identity are injected ports.** Age checks and protocol
+  generation are deterministic in tests (`FixedClock`,
+  `SequentialIdentityGenerator`) instead of depending on the wall clock.
+- **No framework, no build, no dependencies.** Semantic HTML and ARIA carry
+  the accessibility; vanilla JavaScript keeps every behavior inspectable.
 
 ## Limitations
 
